@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 import os
-from pymongo import MongoClient
+from pymongo import MongoClient, ASCENDING, DESCENDING
 
 load_dotenv()
 
