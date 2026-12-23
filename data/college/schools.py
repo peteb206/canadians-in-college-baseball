@@ -11,8 +11,9 @@ from traceback import print_exc
 # Local
 import sys
 from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+from db import college_db, ASCENDING
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
-from db import college_db, ASCENDING, DESCENDING
 from utils import config, log, driver
 
 pd.set_option("display.max_rows", None) # show all rows
@@ -23,6 +24,7 @@ pd.set_option("display.expand_frame_repr", False) # print cols side by side as i
 if __name__ == "__main__":
     # Load existing data
     leagues_df = pd.DataFrame(college_db.get_collection("leagues").find().sort({"order": ASCENDING}))
+    leagues_df["schools_url"] = leagues_df["schools_url"].apply(lambda x: x.format_map({"config": config}))
     divisions_df = pd.DataFrame(college_db.get_collection("divisions").find())
     schools_df = pd.DataFrame(college_db.get_collection("schools").find({"season": int(config["YEAR"])}))
     schools_df = schools_df.merge(divisions_df, how = "left", left_on = "division", right_on = "_id", suffixes = ("", "_division"))
@@ -32,7 +34,6 @@ if __name__ == "__main__":
     new_schools_df = pd.DataFrame()
     driver = driver()
     for _, league in leagues_df.iterrows():
-        league["schools_url"] = league["schools_url"].format_map({"config": config})
         driver.get(league["schools_url"])
         log(league["schools_url"])
         new_league_schools_df = pd.DataFrame(columns = ["name", "name_division", "state"])
